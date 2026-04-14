@@ -1,0 +1,100 @@
+﻿@model List<ServiceCenter.ViewModels.SparePartViewModel>
+@{
+    ViewData["Title"] = "Склад запчастей";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Склад запчастей</h5>
+            <a href="/Warehouse/Create" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle me-1"></i>Добавить запчасть
+            </a>
+        </div>
+        <div class="card-body">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Артикул</th>
+                                <th>Наименование</th>
+                                <th>Категория</th>
+                                <th>Количество</th>
+                                <th>Цена закупки</th>
+                                <th>Цена продажи</th>
+                                <th>Статус</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var part in Model)
+                            {
+                                <tr>
+                                    <td>@part.Article</td>
+                                    <td>@part.Name</td>
+                                    <td>@part.Category</td>
+                                    <td>
+                                        @if (part.Quantity <= 0)
+                                        {
+                                            <span class="text-danger fw-bold">@part.Quantity</span>
+                                        }
+                                        else if (part.Quantity <= part.MinQuantity)
+                                        {
+                                            <span class="text-warning fw-bold">@part.Quantity</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@part.Quantity</span>
+                                        }
+                                    </td>
+                                    <td>@part.PurchasePrice.ToString("N0") ₽</td>
+                                    <td>@part.SellingPrice.ToString("N0") ₽</td>
+                                    <td>
+                                        @{
+                                            string statusColor = part.Quantity <= 0 ? "danger" : (part.Quantity <= part.MinQuantity ? "warning" : "success");
+                                            string statusText = part.Quantity <= 0 ? "Нет в наличии" : (part.Quantity <= part.MinQuantity ? "Мало" : "В наличии");
+                                        }
+                                        <span class="badge bg-@statusColor">@statusText</span>
+                                    </td>
+                                    <td>
+                                        <a href="/Warehouse/Details/@part.Id" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-box-seam fs-1 text-muted"></i>
+                    <p class="text-muted mt-2">Нет запчастей на складе</p>
+                    <a href="/Warehouse/Create" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i>Добавить первую запчасть
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

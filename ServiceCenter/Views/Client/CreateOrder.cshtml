@@ -1,0 +1,68 @@
+﻿@{
+    ViewData["Title"] = "Новый заказ";
+    Layout = "~/Views/Shared/_ClientLayout.cshtml";
+    
+    var devices = ViewBag.Devices as List<ServiceCenter.ViewModels.DeviceViewModel>;
+    var selectedDeviceId = ViewBag.SelectedDeviceId as int?;
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white border-0 pt-4">
+                    <h4 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Новый заказ на ремонт</h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+                    }
+
+                    <form method="post" action="/Client/CreateOrder">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label">Выберите устройство *</label>
+                            <select name="DeviceId" class="form-select" required>
+                                <option value="">-- Выберите устройство --</option>
+                                @if (devices != null && devices.Any())
+                                {
+                                    foreach (var device in devices)
+                                    {
+                                        if (selectedDeviceId == device.Id)
+                                        {
+                                            <option value="@device.Id" selected>@device.Brand @device.Model (@device.Type)</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@device.Id">@device.Brand @device.Model (@device.Type)</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                            <div class="form-text mt-2">
+                                <a href="/Client/AddDevice" class="btn btn-link btn-sm p-0">+ Добавить новое устройство</a>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Описание неисправности *</label>
+                            <textarea name="IssueDescription" class="form-control" rows="4" required placeholder="Опишите проблему..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Комментарий</label>
+                            <textarea name="Comment" class="form-control" rows="2" placeholder="Дополнительная информация..."></textarea>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/Client/Index" class="btn btn-secondary">Отмена</a>
+                            <button type="submit" class="btn btn-primary">Отправить заявку</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

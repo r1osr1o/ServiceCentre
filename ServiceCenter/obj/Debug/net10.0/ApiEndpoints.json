@@ -1,0 +1,22 @@
+[
+  {
+    "ContainingType": "ServiceCenter.Controllers.ApiController",
+    "Method": "GetRecentOrders",
+    "RelativePath": "api/Api/orders/recent",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "ServiceCenter.Controllers.ApiController",
+    "Method": "GetStatistics",
+    "RelativePath": "api/Api/statistics",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  }
+]

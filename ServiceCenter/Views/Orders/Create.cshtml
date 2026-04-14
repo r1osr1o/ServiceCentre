@@ -1,0 +1,292 @@
+﻿@model ServiceCenter.ViewModels.OrderCreateViewModel
+@{
+    ViewData["Title"] = "Новый заказ";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4">
+            <h4 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Новый заказ</h4>
+        </div>
+        <div class="card-body">
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+            }
+
+            <form method="post" action="/Orders/Create">
+                @Html.AntiForgeryToken()
+
+                <!-- ===================================================== -->
+                <!-- ИНФОРМАЦИЯ О КЛИЕНТЕ -->
+                <!-- ===================================================== -->
+                <h5 class="mb-3">1. Информация о клиенте</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Выберите существующего клиента</label>
+                        <select name="clientId" class="form-select" id="ClientSelect">
+                            <option value="">-- Выберите клиента --</option>
+                            @if (ViewBag.Clients != null)
+                            {
+                                foreach (var client in ViewBag.Clients)
+                                {
+                                    <option value="@client.Id" data-phone="@client.Phone" data-email="@client.Email">
+                                        @client.FullName (@client.Phone)
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Или создайте нового</label>
+                        <input type="text" name="clientFullName" class="form-control" placeholder="ФИО нового клиента" id="ClientFullName" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Телефон</label>
+                        <input type="tel" name="clientPhone" id="clientPhone" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="clientEmail" id="clientEmail" class="form-control" />
+                    </div>
+                </div>
+
+                <!-- ===================================================== -->
+                <!-- ИНФОРМАЦИЯ ОБ УСТРОЙСТВЕ -->
+                <!-- ===================================================== -->
+                <h5 class="mb-3 mt-4">2. Информация об устройстве</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Выберите существующее устройство</label>
+                        <select name="deviceId" class="form-select" id="DeviceSelect">
+                            <option value="">-- Выберите устройство --</option>
+                            @if (ViewBag.Devices != null)
+                            {
+                                foreach (var device in ViewBag.Devices)
+                                {
+                                    <option value="@device.Id"
+                                            data-type="@device.Type"
+                                            data-brand="@device.Brand"
+                                            data-model="@device.Model"
+                                            data-serial="@device.SerialNumber"
+                                            data-imei="@device.Imei">
+                                        @device.Brand @device.Model (@device.Type)
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Или создайте новое</label>
+                        <input type="text" name="deviceBrand" class="form-control" placeholder="Бренд" id="DeviceBrand" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Тип устройства</label>
+                        <select name="deviceType" class="form-select">
+                            <option value="">Выберите тип...</option>
+                            <option value="Смартфон">Смартфон</option>
+                            <option value="Планшет">Планшет</option>
+                            <option value="Ноутбук">Ноутбук</option>
+                            <option value="ПК">ПК</option>
+                            <option value="Принтер">Принтер</option>
+                            <option value="Монитор">Монитор</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Модель</label>
+                        <input type="text" name="deviceModel" class="form-control" placeholder="Модель" id="DeviceModel" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Серийный номер</label>
+                        <input type="text" name="serialNumber" class="form-control" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">IMEI</label>
+                        <input type="text" name="imei" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Комплектация</label>
+                        <input type="text" name="equipment" class="form-control" />
+                    </div>
+                </div>
+
+                <!-- ===================================================== -->
+                <!-- ИНФОРМАЦИЯ О ЗАКАЗЕ -->
+                <!-- ===================================================== -->
+                <h5 class="mb-3 mt-4">3. Информация о заказе</h5>
+                <div class="mb-3">
+                    <label class="form-label">Описание неисправности *</label>
+                    <textarea name="issueDescription" class="form-control" rows="4" required></textarea>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Предварительная стоимость (₽)</label>
+                        <input type="number" name="estimatedCost" class="form-control" step="0.01" value="0" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Назначить инженера</label>
+                        <select name="engineerId" class="form-select">
+                            <option value="">-- Не назначен --</option>
+                            @if (ViewBag.Engineers != null)
+                            {
+                                foreach (var engineer in ViewBag.Engineers)
+                                {
+                                    <option value="@engineer.Id">@engineer.FullName</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ===================================================== -->
+                <!-- УСЛУГИ И ЗАПЧАСТИ -->
+                <!-- ===================================================== -->
+                <h5 class="mb-3 mt-4">4. Услуги и запчасти</h5>
+                <div id="itemsContainer">
+                    <div class="row item-row mb-2">
+                        <div class="col-md-5">
+                            <input type="text" name="Items[0].Name" class="form-control" placeholder="Наименование" />
+                        </div>
+                        <div class="col-md-2">
+                            <select name="Items[0].Type" class="form-select">
+                                <option value="Service">Услуга</option>
+                                <option value="Part">Запчасть</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" name="Items[0].Quantity" class="form-control" placeholder="Кол-во" value="1" />
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" name="Items[0].Price" class="form-control" placeholder="Цена" step="0.01" />
+                        </div>
+                        <div class="col-md-1">
+                            <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(this)">×</button>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addItem()">
+                    <i class="bi bi-plus-circle"></i> Добавить позицию
+                </button>
+
+                <!-- ===================================================== -->
+                <!-- КНОПКИ -->
+                <!-- ===================================================== -->
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="/Orders/Index" class="btn btn-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-primary">Создать заказ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let itemIndex = 1;
+
+        function addItem() {
+            const container = document.getElementById('itemsContainer');
+            const newRow = document.createElement('div');
+            newRow.className = 'row item-row mb-2';
+            newRow.innerHTML = `
+                <div class="col-md-5">
+                    <input type="text" name="Items[${itemIndex}].Name" class="form-control" placeholder="Наименование" />
+                </div>
+                <div class="col-md-2">
+                    <select name="Items[${itemIndex}].Type" class="form-select">
+                        <option value="Service">Услуга</option>
+                        <option value="Part">Запчасть</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" name="Items[${itemIndex}].Quantity" class="form-control" placeholder="Кол-во" value="1" />
+                </div>
+                <div class="col-md-2">
+                    <input type="number" name="Items[${itemIndex}].Price" class="form-control" placeholder="Цена" step="0.01" />
+                </div>
+                <div class="col-md-1">
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(this)">×</button>
+                </div>
+            `;
+            container.appendChild(newRow);
+            itemIndex++;
+        }
+
+        function removeItem(btn) {
+            btn.closest('.item-row').remove();
+        }
+
+        // =====================================================
+        // АВТОЗАПОЛНЕНИЕ ДАННЫХ КЛИЕНТА
+        // =====================================================
+        const clientSelect = document.getElementById('ClientSelect');
+        if (clientSelect) {
+            clientSelect.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                const phone = selectedOption.getAttribute('data-phone') || '';
+                const email = selectedOption.getAttribute('data-email') || '';
+                document.getElementById('clientPhone').value = phone;
+                document.getElementById('clientEmail').value = email;
+                
+                if (this.value !== '') {
+                    document.getElementById('ClientFullName').value = '';
+                }
+            });
+        }
+
+        // Очистка выбора клиента при вводе нового
+        const clientFullName = document.getElementById('ClientFullName');
+        if (clientFullName) {
+            clientFullName.addEventListener('input', function() {
+                if (this.value !== '') {
+                    const select = document.getElementById('ClientSelect');
+                    if (select) select.value = '';
+                    document.getElementById('clientPhone').value = '';
+                    document.getElementById('clientEmail').value = '';
+                }
+            });
+        }
+
+        // =====================================================
+        // АВТОЗАПОЛНЕНИЕ ДАННЫХ УСТРОЙСТВА
+        // =====================================================
+        const deviceSelect = document.getElementById('DeviceSelect');
+        if (deviceSelect) {
+            deviceSelect.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                const type = selectedOption.getAttribute('data-type') || '';
+                const brand = selectedOption.getAttribute('data-brand') || '';
+                const model = selectedOption.getAttribute('data-model') || '';
+                const serial = selectedOption.getAttribute('data-serial') || '';
+                const imei = selectedOption.getAttribute('data-imei') || '';
+                
+                const brandInput = document.getElementById('DeviceBrand');
+                const modelInput = document.getElementById('DeviceModel');
+                const typeSelect = document.querySelector('select[name="deviceType"]');
+                const serialInput = document.querySelector('input[name="serialNumber"]');
+                const imeiInput = document.querySelector('input[name="imei"]');
+                
+                if (brandInput && brand) brandInput.value = brand;
+                if (modelInput && model) modelInput.value = model;
+                if (serialInput && serial) serialInput.value = serial;
+                if (imeiInput && imei) imeiInput.value = imei;
+                
+                if (typeSelect && type) {
+                    for(let i = 0; i < typeSelect.options.length; i++) {
+                        if(typeSelect.options[i].value === type) {
+                            typeSelect.selectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}

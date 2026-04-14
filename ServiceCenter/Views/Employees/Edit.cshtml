@@ -1,0 +1,89 @@
+﻿@model ServiceCenter.ViewModels.EmployeeViewModel
+@{
+    ViewData["Title"] = "Редактировать сотрудника";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4">
+            <h4 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Редактировать сотрудника</h4>
+        </div>
+        <div class="card-body">
+            <form method="post" action="/Employees/Edit">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">ФИО</label>
+                    <input type="text" name="FullName" class="form-control" value="@Model.FullName" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="Email" class="form-control" value="@Model.Email" required readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Телефон</label>
+                    <input type="tel" name="Phone" class="form-control" value="@Model.Phone" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Роль</label>
+                    <select name="Role" class="form-select" required>
+                        @if (Model.Role == "Admin")
+                        {
+                            <option value="Admin" selected>Администратор</option>
+                            <option value="Manager">Менеджер</option>
+                            <option value="Engineer">Инженер</option>
+                            <option value="Warehouse">Кладовщик</option>
+                        }
+                        else if (Model.Role == "Manager")
+                        {
+                            <option value="Admin">Администратор</option>
+                            <option value="Manager" selected>Менеджер</option>
+                            <option value="Engineer">Инженер</option>
+                            <option value="Warehouse">Кладовщик</option>
+                        }
+                        else if (Model.Role == "Engineer")
+                        {
+                            <option value="Admin">Администратор</option>
+                            <option value="Manager">Менеджер</option>
+                            <option value="Engineer" selected>Инженер</option>
+                            <option value="Warehouse">Кладовщик</option>
+                        }
+                        else
+                        {
+                            <option value="Admin">Администратор</option>
+                            <option value="Manager">Менеджер</option>
+                            <option value="Engineer">Инженер</option>
+                            <option value="Warehouse" selected>Кладовщик</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Статус</label>
+                    <select name="IsActive" class="form-select">
+                        @if (Model.IsActive)
+                        {
+                            <option value="true" selected>Активен</option>
+                            <option value="false">Заблокирован</option>
+                        }
+                        else
+                        {
+                            <option value="true">Активен</option>
+                            <option value="false" selected>Заблокирован</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="/Employees/Index" class="btn btn-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

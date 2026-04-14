@@ -1,0 +1,108 @@
+﻿@model ServiceCenter.Models.Order
+@{
+    ViewData["Title"] = $"Заказ #{Model.OrderNumber}";
+}
+
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/Client/Index">Главная</a></li>
+            <li class="breadcrumb-item"><a href="/Client/MyOrders">Мои заказы</a></li>
+            <li class="breadcrumb-item active">Заказ @Model.OrderNumber</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">Заказ @Model.OrderNumber</h3>
+                <span class="badge bg-@(Model.Status == "Выдан" ? "success" : Model.Status == "Отменен" ? "danger" : "warning") fs-6 p-3">
+                    @Model.Status
+                </span>
+            </div>
+            <p class="text-muted mb-0">Создан: @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h5><i class="bi bi-info-circle me-2"></i>Информация об устройстве</h5>
+                    <div class="bg-light p-3 rounded-3">
+                        <p><strong>Устройство:</strong> @Model.Device.Brand @Model.Device.Model</p>
+                        <p><strong>Тип:</strong> @Model.Device.Type</p>
+                        <p><strong>Серийный номер:</strong> @(string.IsNullOrEmpty(Model.Device.SerialNumber) ? "—" : Model.Device.SerialNumber)</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h5><i class="bi bi-exclamation-triangle me-2"></i>Неисправность</h5>
+                    <div class="bg-light p-3 rounded-3">
+                        <p>@Model.IssueDescription</p>
+                        @if (!string.IsNullOrEmpty(Model.DiagnosisResult))
+                        {
+                            <hr />
+                            <p><strong>Результат диагностики:</strong><br />@Model.DiagnosisResult</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.OrderItems != null && Model.OrderItems.Any())
+            {
+                <h5 class="mt-4"><i class="bi bi-list-check me-2"></i>Состав работ</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Наименование</th>
+                                <th>Тип</th>
+                                <th>Кол-во</th>
+                                <th>Цена</th>
+                                <th>Сумма</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>@item.Name</td>
+                                    <td>@(item.ItemType == "Service" ? "Услуга" : "Запчасть")</td>
+                                    <td>@item.Quantity</td>
+                                    <td>@item.Price.ToString("C")</td>
+                                    <td>@((item.Price * item.Quantity).ToString("C"))</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light">
+                                <td colspan="4" class="text-end"><strong>Итого:</strong></td>
+                                <td><strong>@(Model.TotalCost?.ToString("C") ?? "0 ₽")</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+
+            @if (Model.StatusHistories != null && Model.StatusHistories.Any())
+            {
+                <h5 class="mt-4"><i class="bi bi-clock-history me-2"></i>История статусов</h5>
+                <div class="timeline">
+                    @foreach (var history in Model.StatusHistories.OrderByDescending(h => h.ChangedAt))
+                    {
+                        <div class="d-flex gap-3 mb-3">
+                            <div class="bg-primary bg-opacity-10 rounded-circle p-2" style="width: 40px; height: 40px;">
+                                <i class="bi bi-check-lg text-primary"></i>
+                            </div>
+                            <div>
+                                <strong>@history.Status</strong>
+                                <div class="text-muted small">@history.ChangedAt.ToString("dd.MM.yyyy HH:mm")</div>
+                                @if (!string.IsNullOrEmpty(history.Comment))
+                                {
+                                    <div class="small">@history.Comment</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,135 @@
+﻿@model ServiceCenter.ViewModels.OrderEditViewModel
+@{
+    ViewData["Title"] = $"Редактирование заказа {Model.OrderNumber}";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4">
+            <h4 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Редактирование заказа @Model.OrderNumber</h4>
+        </div>
+        <div class="card-body">
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+            }
+
+            <form method="post">
+                @Html.AntiForgeryToken()
+                
+                <!-- ✅ СКРЫТЫЕ ПОЛЯ ДЛЯ ID -->
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="OrderNumber" value="@Model.OrderNumber" />
+
+                <!-- Информация о клиенте -->
+                <h5 class="mb-3">1. Информация о клиенте</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">ФИО *</label>
+                        <input type="text" name="ClientFullName" class="form-control" value="@Model.ClientFullName" required />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Телефон *</label>
+                        <input type="tel" name="ClientPhone" class="form-control" value="@Model.ClientPhone" required />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="ClientEmail" class="form-control" value="@Model.ClientEmail" />
+                </div>
+
+                <!-- Информация об устройстве -->
+                <h5 class="mb-3 mt-4">2. Информация об устройстве</h5>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Тип устройства *</label>
+                        <select name="DeviceType" class="form-select" required>
+                            <option value="Смартфон" selected="@(Model.DeviceType == "Смартфон")">Смартфон</option>
+                            <option value="Планшет" selected="@(Model.DeviceType == "Планшет")">Планшет</option>
+                            <option value="Ноутбук" selected="@(Model.DeviceType == "Ноутбук")">Ноутбук</option>
+                            <option value="ПК" selected="@(Model.DeviceType == "ПК")">ПК</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Бренд *</label>
+                        <input type="text" name="DeviceBrand" class="form-control" value="@Model.DeviceBrand" required />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Модель *</label>
+                        <input type="text" name="DeviceModel" class="form-control" value="@Model.DeviceModel" required />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Серийный номер</label>
+                        <input type="text" name="SerialNumber" class="form-control" value="@Model.SerialNumber" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">IMEI</label>
+                        <input type="text" name="Imei" class="form-control" value="@Model.Imei" />
+                    </div>
+                </div>
+
+                <!-- Информация о заказе -->
+                <h5 class="mb-3 mt-4">3. Информация о заказе</h5>
+                <div class="mb-3">
+                    <label class="form-label">Описание неисправности *</label>
+                    <textarea name="IssueDescription" class="form-control" rows="4" required>@Model.IssueDescription</textarea>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Статус</label>
+                        <select name="Status" class="form-select">
+                            <option value="Принят" selected="@(Model.Status == "Принят")">Принят</option>
+                            <option value="Диагностика" selected="@(Model.Status == "Диагностика")">Диагностика</option>
+                            <option value="В ремонте" selected="@(Model.Status == "В ремонте")">В ремонте</option>
+                            <option value="Ожидает запчасти" selected="@(Model.Status == "Ожидает запчасти")">Ожидает запчасти</option>
+                            <option value="Готов" selected="@(Model.Status == "Готов")">Готов</option>
+                            <option value="Выдан" selected="@(Model.Status == "Выдан")">Выдан</option>
+                            <option value="Отменен" selected="@(Model.Status == "Отменен")">Отменен</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Назначить инженера</label>
+                        <select name="EngineerId" class="form-select">
+                            <option value="">-- Не назначен --</option>
+                            @if (ViewBag.Engineers != null)
+                            {
+                                foreach (var engineer in ViewBag.Engineers)
+                                {
+                                    <option value="@engineer.Id" selected="@(Model.EngineerId == engineer.Id)">
+                                        @engineer.FullName
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Предварительная стоимость (₽)</label>
+                        <input type="number" name="EstimatedCost" class="form-control" step="0.01" value="@Model.EstimatedCost" max="999999.99" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Итоговая стоимость (₽)</label>
+                        <input type="number" name="TotalCost" class="form-control" step="0.01" value="@Model.TotalCost" max="999999.99" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Результат диагностики</label>
+                    <textarea name="DiagnosisResult" class="form-control" rows="3">@Model.DiagnosisResult</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Комментарий мастера</label>
+                    <textarea name="MasterComment" class="form-control" rows="3">@Model.MasterComment</textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="/Orders/Details/@Model.Id" class="btn btn-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,120 @@
+﻿@model ServiceCenter.ViewModels.OrderViewModel
+@{
+    ViewData["Title"] = $"Заказ {Model.OrderNumber}";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Заказ @Model.OrderNumber</h4>
+                <span class="badge bg-@(Model.StatusColor) fs-6 p-2">@Model.Status</span>
+            </div>
+            <p class="text-muted mb-0">Создан: @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6><i class="bi bi-person me-2"></i>Клиент</h6>
+                    <p>@Model.ClientFullName<br>@Model.ClientPhone<br>@Model.ClientEmail</p>
+                </div>
+                <div class="col-md-6">
+                    <h6><i class="bi bi-phone me-2"></i>Устройство</h6>
+                    <p>@Model.DeviceBrand @Model.DeviceModel<br>Тип: @Model.DeviceType<br>SN: @Model.SerialNumber</p>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-12">
+                    <h6><i class="bi bi-exclamation-triangle me-2"></i>Описание неисправности</h6>
+                    <p>@Model.IssueDescription</p>
+                </div>
+            </div>
+
+            @if (Model.Items != null && Model.Items.Any())
+            {
+                <h6><i class="bi bi-list-check me-2"></i>Состав работ</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr><th>Наименование</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>@item.Name</td>
+                                    <td>@item.Quantity</td>
+                                    <td>@item.Price.ToString("N0") ₽</td>
+                                    <td>@((item.Price * item.Quantity).ToString("N0")) ₽</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr><td colspan="3" class="text-end"><strong>Итого:</strong></td><td><strong>@(Model.TotalCost?.ToString("N0") ?? "0") ₽</strong></td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+
+            @if (Model.StatusHistory != null && Model.StatusHistory.Any())
+            {
+                <h6 class="mt-3"><i class="bi bi-clock-history me-2"></i>История статусов</h6>
+                <div class="timeline">
+                    @foreach (var history in Model.StatusHistory.OrderByDescending(h => h.ChangedAt))
+                    {
+                        <div class="d-flex gap-3 mb-2">
+                            <div><i class="bi bi-check-circle text-success"></i></div>
+                            <div>
+                                <strong>@history.Status</strong>
+                                <span class="text-muted small"> - @history.ChangedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                                <div class="small">@history.ChangedBy</div>
+                                @if (!string.IsNullOrEmpty(history.Comment))
+                                {
+                                    <div class="small text-muted">@history.Comment</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+        <div class="card-footer bg-white">
+            <a href="/Orders/Index" class="btn btn-secondary">Назад</a>
+            
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+            {
+                <form method="post" action="/Orders/UpdateStatus" style="display: inline-block; margin-left: 10px;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <select name="status" class="form-select w-auto d-inline-block" style="width: auto; display: inline-block;">
+                        <option value="Принят" selected="@(Model.Status == "Принят")">Принят</option>
+                        <option value="Диагностика" selected="@(Model.Status == "Диагностика")">Диагностика</option>
+                        <option value="В ремонте" selected="@(Model.Status == "В ремонте")">В ремонте</option>
+                        <option value="Ожидает запчасти" selected="@(Model.Status == "Ожидает запчасти")">Ожидает запчасти</option>
+                        <option value="Готов" selected="@(Model.Status == "Готов")">Готов</option>
+                        <option value="Выдан" selected="@(Model.Status == "Выдан")">Выдан</option>
+                        <option value="Отменен" selected="@(Model.Status == "Отменен")">Отменен</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Изменить статус</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

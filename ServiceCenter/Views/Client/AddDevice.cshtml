@@ -1,0 +1,74 @@
+﻿@model ServiceCenter.ViewModels.AddDeviceViewModel
+@{
+    ViewData["Title"] = "Добавить устройство";
+    Layout = "~/Views/Shared/_ClientLayout.cshtml";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white border-0 pt-4">
+                    <h4 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Добавить устройство</h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+                    }
+
+                    <!-- ВАЖНО: method="post" и action правильный -->
+                    <form method="post" action="/Client/AddDeviceDirect">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label">Тип устройства *</label>
+                            <select name="Type" class="form-select" required>
+                                <option value="">Выберите тип...</option>
+                                <option value="Смартфон">Смартфон</option>
+                                <option value="Планшет">Планшет</option>
+                                <option value="Ноутбук">Ноутбук</option>
+                                <option value="ПК">ПК</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Бренд *</label>
+                            <input type="text" name="Brand" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Модель *</label>
+                            <input type="text" name="Model" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Серийный номер</label>
+                            <input type="text" name="SerialNumber" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">IMEI</label>
+                            <input type="text" name="Imei" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Внешний вид</label>
+                            <textarea name="Appearance" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Комплектация</label>
+                            <input type="text" name="Equipment" class="form-control" />
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/Client/MyDevices" class="btn btn-secondary">Отмена</a>
+                            <button type="submit" class="btn btn-primary">Добавить устройство</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

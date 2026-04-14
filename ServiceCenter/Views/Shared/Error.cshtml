@@ -1,0 +1,13 @@
+﻿@{
+    ViewData["Title"] = "Ошибка";
+}
+
+<h1 class="text-danger">Ошибка.</h1>
+<h2 class="text-danger">Произошла ошибка при обработке вашего запроса.</h2>
+
+@if (ViewBag.RequestId != null)
+{
+    <p>
+        <strong>ID запроса:</strong> <code>@ViewBag.RequestId</code>
+    </p>
+}

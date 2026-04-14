@@ -1,0 +1,76 @@
+﻿@model ServiceCenter.ViewModels.SparePartViewModel
+@{
+    ViewData["Title"] = "Добавить запчасть";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4">
+            <h4 class="mb-0">Добавить запчасть</h4>
+        </div>
+        <div class="card-body">
+            <form method="post" action="/Warehouse/Create">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Артикул *</label>
+                    <input type="text" name="Article" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Наименование *</label>
+                    <input type="text" name="Name" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Категория *</label>
+                    <input type="text" name="Category" class="form-control" required />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Количество</label>
+                        <input type="number" name="Quantity" class="form-control" value="0" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Минимальный остаток</label>
+                        <input type="number" name="MinQuantity" class="form-control" value="5" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Цена закупки</label>
+                        <input type="number" name="PurchasePrice" class="form-control" step="0.01" value="0" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Цена продажи</label>
+                        <input type="number" name="SellingPrice" class="form-control" step="0.01" value="0" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Место хранения</label>
+                        <input type="text" name="Location" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Поставщик</label>
+                        <input type="text" name="Supplier" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Описание</label>
+                    <textarea name="Description" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="/Warehouse/Index" class="btn btn-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

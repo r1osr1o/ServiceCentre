@@ -1,0 +1,277 @@
+﻿@model ServiceCenter.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Панель управления";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <!-- Приветствие -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-4 bg-gradient-primary text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body p-4">
+                    <h2 class="mb-2">Добро пожаловать, @User.Identity.Name! 👋</h2>
+                    <p class="mb-0 opacity-75">Сегодня @DateTime.Now.ToString("dddd, dd MMMM yyyy")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Общая статистика -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Всего заказов</h6>
+                            <h2 class="mb-0">@Model.TotalOrdersCount</h2>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-3">
+                            <i class="bi bi-journal-text fs-3 text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Активные заказы</h6>
+                            <h2 class="mb-0">@Model.ActiveOrdersCount</h2>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 p-3 rounded-3">
+                            <i class="bi bi-gear fs-3 text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Завершено</h6>
+                            <h2 class="mb-0">@Model.CompletedOrdersCount</h2>
+                        </div>
+                        <div class="bg-success bg-opacity-10 p-3 rounded-3">
+                            <i class="bi bi-check-circle fs-3 text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Отменено</h6>
+                            <h2 class="mb-0">@Model.CancelledOrdersCount</h2>
+                        </div>
+                        <div class="bg-danger bg-opacity-10 p-3 rounded-3">
+                            <i class="bi bi-x-circle fs-3 text-danger"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Сегодня и месяц -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white border-0 pt-4">
+                    <h5 class="mb-0"><i class="bi bi-calendar-day me-2"></i>Сегодня</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <h3>@Model.TodayOrdersCount</h3>
+                            <small class="text-muted">Новых заказов</small>
+                        </div>
+                        <div class="col-4">
+                            <h3>@Model.TodayCompletedCount</h3>
+                            <small class="text-muted">Выполнено</small>
+                        </div>
+                        <div class="col-4">
+                            <h3>@Model.TodayRevenue.ToString("N0") ₽</h3>
+                            <small class="text-muted">Выручка</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white border-0 pt-4">
+                    <h5 class="mb-0"><i class="bi bi-calendar-month me-2"></i>За месяц</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <h3>@Model.MonthOrdersCount</h3>
+                            <small class="text-muted">Всего заказов</small>
+                        </div>
+                        <div class="col-4">
+                            <h3>@Model.MonthCompletedCount</h3>
+                            <small class="text-muted">Выполнено</small>
+                        </div>
+                        <div class="col-4">
+                            <h3>@Model.MonthRevenue.ToString("N0") ₽</h3>
+                            <small class="text-muted">Выручка</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Заказы по статусам -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white border-0 pt-4">
+                    <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Заказы по статусам</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-2 col-6 mb-2">
+                            <div class="p-3 border rounded-3">
+                                <h4 class="text-warning mb-0">@Model.NewOrdersCount</h4>
+                                <small>Новые</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <div class="p-3 border rounded-3">
+                                <h4 class="text-info mb-0">@Model.DiagnosticCount</h4>
+                                <small>Диагностика</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <div class="p-3 border rounded-3">
+                                <h4 class="text-primary mb-0">@Model.RepairCount</h4>
+                                <small>В ремонте</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <div class="p-3 border rounded-3">
+                                <h4 class="text-secondary mb-0">@Model.WaitingPartsCount</h4>
+                                <small>Ждут запчасти</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <div class="p-3 border rounded-3">
+                                <h4 class="text-success mb-0">@Model.ReadyCount</h4>
+                                <small>Готовы</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-2">
+                            <div class="p-3 border rounded-3">
+                                <h4 class="text-danger mb-0">@Model.CancelledOrdersCount</h4>
+                                <small>Отменены</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние заказы -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white border-0 pt-4 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Последние заказы</h5>
+                    <a href="/Orders/Index" class="btn btn-sm btn-primary">Все заказы →</a>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentOrders != null && Model.RecentOrders.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>№ заказа</th>
+                                        <th>Клиент</th>
+                                        <th>Устройство</th>
+                                        <th>Статус</th>
+                                        <th>Сумма</th>
+                                        <th>Дата</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in Model.RecentOrders)
+                                    {
+                                        <tr>
+                                            <td>@order.OrderNumber</td>
+                                            <td>@order.ClientName</td>
+                                            <td>@order.DeviceName</td>
+                                            <td><span class="badge bg-@order.StatusColor">@order.Status</span></td>
+                                            <td>@(order.TotalCost?.ToString("N0") ?? "0") ₽</td>
+                                            <td>@order.CreatedAt.ToString("dd.MM.yyyy")</td>
+                                            <td>
+                                                <a href="/Orders/Details/@order.Id" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4 text-muted">Нет заказов</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Низкий запас запчастей -->
+    @if (Model.LowStockItems != null && Model.LowStockItems.Any())
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm border-0 rounded-4">
+                    <div class="card-header bg-white border-0 pt-4">
+                        <h5 class="mb-0"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Заканчиваются запчасти</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Артикул</th>
+                                        <th>Наименование</th>
+                                        <th>Остаток</th>
+                                        <th>Мин. запас</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.LowStockItems)
+                                    {
+                                        <tr>
+                                            <td>@item.Article</td>
+                                            <td>@item.Name</td>
+                                            <td><span class="text-danger">@item.Quantity</span></td>
+                                            <td>@item.MinQuantity</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

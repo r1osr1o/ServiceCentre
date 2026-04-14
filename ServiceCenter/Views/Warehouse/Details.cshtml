@@ -1,0 +1,61 @@
+﻿@model ServiceCenter.ViewModels.SparePartViewModel
+@{
+    ViewData["Title"] = $"Запчасть {Model.Name}";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4">
+            <h4 class="mb-0"><i class="bi bi-box-seam me-2"></i>@Model.Name</h4>
+            <p class="text-muted mb-0">Артикул: @Model.Article</p>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <table class="table">
+                        <tr>
+                            <th>Категория</th>
+                            <td>@Model.Category</td>
+                        </tr>
+                        <tr>
+                            <th>Количество</th>
+                            <td>
+                                @if (Model.Quantity <= 0)
+                                {
+                                    <span class="text-danger fw-bold">@Model.Quantity</span>
+                                }
+                                else if (Model.Quantity <= Model.MinQuantity)
+                                {
+                                    <span class="text-warning fw-bold">@Model.Quantity</span>
+                                }
+                                else
+                                {
+                                    <span>@Model.Quantity</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Минимальный остаток</th>
+                            <td>@Model.MinQuantity</td>
+                        </tr>
+                        <tr>
+                            <th>Место хранения</th>
+                            <td>@Model.Location</td>
+                        </tr>
+                        <tr>
+                            <th>Поставщик</th>
+                            <td>@Model.Supplier</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <table class="table">
+                        <tr>
+                            <th>Цена закупки</th>
+                            <td>@Model.PurchasePrice.ToString("N0") ₽</td>
+                        </tr>
+                        <tr>
+                            <th>Цена продажи</th>
+                            <td>@Model.SellingPrice.ToString("N0") ₽</td>
+                        

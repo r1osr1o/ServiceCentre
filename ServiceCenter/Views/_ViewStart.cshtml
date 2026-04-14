@@ -1,0 +1,18 @@
+﻿@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    
+    if (controller == "Account")
+    {
+        Layout = null;
+    }
+    else if (controller == "Client")
+    {
+        Layout = "~/Views/Shared/_ClientLayout.cshtml";
+    }
+    else
+    {
+        // Для Admin, Manager, Engineer, Warehouse - админский Layout
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+}
